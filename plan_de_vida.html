@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan de Vida y Carrera: Finanzas & Tecnología</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome (for icons, replacing SVGs) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chosen Palette: Warm Professional -->
+    <!-- 
+        Background: #F9FAFB (Cool Gray 50) - Clean, modern base.
+        Primary Text: #1F2937 (Gray 800) - High readability.
+        Accent Blue (Professional): #1E40AF (Blue 800) - Trust, Banking, Finance.
+        Accent Green (Growth/Money): #059669 (Emerald 600) - Investment, Success.
+        Accent Gold/Yellow (Vision): #D97706 (Amber 600) - Leadership, Future.
+    -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#0F172A',
+                            primary: '#1E40AF',
+                            success: '#059669',
+                            accent: '#D97706',
+                            light: '#F3F4F6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Chart Container Styling Requirements */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px; /* Base height */
+            max-height: 400px;
+        }
+        
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        .card-transition {
+            transition: all 0.3s ease-in-out;
+        }
+        .card-transition:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+    </style>
+
+    <!-- Application Structure Plan: 
+         1. Header/Vision: Immediate impact with the personal statement and purpose.
+         2. Time-Travel Navigation: A sticky or prominent segmented control to jump between Short, Medium, and Long term.
+         3. Dynamic Content Area:
+            - Left Col: The "What" (Meta & Challenges).
+            - Right Col: The "How" (Skills & SMART Goals).
+            - Visuals: Radar charts for skills balance update dynamically.
+         4. Financial Simulator (Long Term special feature): Visualizing the 10.000M goal.
+         5. Action Plan Footer: Summary of immediate next steps.
+         Rationale: This structure separates the "Strategic" (Vision) from the "Tactical" (Goals), allowing the user to focus on one time horizon at a time without being overwhelmed by text.
+    -->
+
+    <!-- Visualization & Content Choices:
+         - Radar Chart: Perfect for showing the shifting balance of skills (Tech vs. Soft Skills vs. Finance).
+         - Line Chart: To visualize the compound interest growth towards the 10.000M goal.
+         - Doughnut Chart: To show the portfolio asset allocation in the medium term.
+         - Cards/Icons: To break down heavy text into digestible chunks.
+         - NO SVG/Mermaid: Using FontAwesome and Chart.js Canvas.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans leading-relaxed">
+
+    <!-- Main Container -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Header & Vision Section -->
+        <header class="mb-12 text-center bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+            <div class="inline-flex items-center justify-center p-3 bg-blue-100 rounded-full mb-4">
+                <i class="fa-solid fa-chart-line text-brand-primary text-2xl"></i>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Plan de Vida y Carrera</h1>
+            <h2 class="text-xl text-brand-primary font-semibold mb-6">Finanzas, Tecnología y Docencia</h2>
+            
+            <div class="max-w-4xl mx-auto grid md:grid-cols-2 gap-8 text-left bg-gray-50 p-6 rounded-xl">
+                <div>
+                    <h3 class="font-bold text-gray-900 mb-2 border-b-2 border-brand-accent pb-1 inline-block">Visión Profesional</h3>
+                    <p class="text-gray-600 text-sm">
+                        Ser un <strong>experto y referente en Finanzas e Inversión</strong>, integrando IA, Machine Learning y automatización a los análisis tradicionales para reducir la incertidumbre y optimizar procesos.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-gray-900 mb-2 border-b-2 border-brand-success pb-1 inline-block">Propósito de Vida</h3>
+                    <p class="text-gray-600 text-sm">
+                        <strong>Dejar una huella positiva.</strong> Convertirme en docente en la <strong>Universidad de Antioquia</strong> para guiar a las nuevas generaciones hacia una relación sana con las finanzas.
+                    </p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Interactive Dashboard Navigation -->
+        <nav class="flex flex-col sm:flex-row justify-center space-y-2 sm:space-y-0 sm:space-x-4 mb-10" id="timeNav">
+            <button onclick="updateView('short')" id="btn-short" class="nav-btn px-6 py-3 rounded-lg font-semibold text-sm transition-all shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 bg-brand-primary text-white ring-0">
+                <i class="fa-solid fa-stopwatch mr-2"></i> Corto Plazo (1-2 Años)
+            </button>
+            <button onclick="updateView('medium')" id="btn-medium" class="nav-btn px-6 py-3 rounded-lg font-semibold text-sm transition-all shadow-sm bg-white text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 hover:text-brand-primary">
+                <i class="fa-solid fa-layer-group mr-2"></i> Mediano Plazo (3-5 Años)
+            </button>
+            <button onclick="updateView('long')" id="btn-long" class="nav-btn px-6 py-3 rounded-lg font-semibold text-sm transition-all shadow-sm bg-white text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 hover:text-brand-primary">
+                <i class="fa-solid fa-building-columns mr-2"></i> Largo Plazo (10+ Años)
+            </button>
+        </nav>
+
+        <!-- Dynamic Content Section -->
+        <main id="dashboard-content" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left Column: Strategy & Challenges (8 cols) -->
+            <div class="lg:col-span-8 space-y-8">
+                
+                <!-- Main Goal Banner -->
+                <div class="bg-white rounded-xl shadow-sm border-l-4 border-brand-primary p-6 card-transition">
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0 mt-1">
+                            <i class="fa-solid fa-bullseye text-brand-primary text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="text-lg font-bold text-gray-900">Meta Principal</h3>
+                            <p id="main-goal-text" class="mt-2 text-gray-600">
+                                <!-- Dynamic Content -->
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Challenges Grid -->
+                <div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fa-solid fa-mountain text-gray-500 mr-2"></i> Retos Principales
+                    </h3>
+                    <div id="challenges-grid" class="grid md:grid-cols-3 gap-4">
+                        <!-- Dynamic Challenges -->
+                    </div>
+                </div>
+
+                <!-- SMART Goals Section -->
+                <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+                    <div class="bg-gray-50 px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                        <h3 class="font-bold text-gray-800 flex items-center">
+                            <i class="fa-solid fa-list-check text-brand-success mr-2"></i> Objetivos SMART
+                        </h3>
+                        <span class="text-xs font-medium px-2.5 py-0.5 rounded bg-blue-100 text-blue-800">Plan de Acción</span>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        <!-- Professional Goal -->
+                        <div class="relative pl-8 border-l-2 border-blue-200">
+                            <i class="fa-solid fa-briefcase absolute -left-2.5 top-0 bg-white text-blue-500 text-lg"></i>
+                            <h4 class="font-bold text-gray-900 text-sm uppercase tracking-wide mb-1">Profesional</h4>
+                            <p id="smart-pro" class="text-gray-600 text-sm leading-relaxed"></p>
+                        </div>
+                        
+                        <!-- Personal Goal -->
+                        <div class="relative pl-8 border-l-2 border-green-200">
+                            <i class="fa-solid fa-user absolute -left-2.5 top-0 bg-white text-green-600 text-lg"></i>
+                            <h4 class="font-bold text-gray-900 text-sm uppercase tracking-wide mb-1">Personal / Técnico</h4>
+                            <p id="smart-personal" class="text-gray-600 text-sm leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial Simulation Area (Only visible in Long Term) -->
+                <div id="financial-section" class="hidden bg-white rounded-xl shadow-sm border border-brand-success p-6">
+                    <h3 class="font-bold text-gray-800 mb-4 text-center">Proyección de Libertad Financiera ($10.000 Millones COP)</h3>
+                    <p class="text-sm text-gray-500 text-center mb-4">Simulación de crecimiento de capital con interés compuesto y reinversión.</p>
+                    <div class="chart-container">
+                        <canvas id="financeChart"></canvas>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mt-6 text-center">
+                        <div class="p-3 bg-green-50 rounded-lg">
+                            <span class="block text-xs text-gray-500">Meta Capital</span>
+                            <span class="block font-bold text-brand-success text-lg">$10.000M</span>
+                        </div>
+                        <div class="p-3 bg-blue-50 rounded-lg">
+                            <span class="block text-xs text-gray-500">Ingreso Pasivo (10%)</span>
+                            <span class="block font-bold text-brand-primary text-lg">$1.000M / Año</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Skills & Visuals (4 cols) -->
+            <div class="lg:col-span-4 space-y-8">
+                
+                <!-- Skills Radar Chart -->
+                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                    <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4 text-center">Balance de Habilidades</h3>
+                    <div class="chart-container h-64">
+                        <canvas id="skillsRadar"></canvas>
+                    </div>
+                    <p id="skills-context" class="text-xs text-center text-gray-400 mt-2 italic">
+                        <!-- Context text updates via JS -->
+                    </p>
+                </div>
+
+                <!-- Skills List / Tech Stack -->
+                <div class="bg-brand-dark text-white rounded-xl shadow-lg p-6">
+                    <h3 class="font-bold mb-4 flex items-center">
+                        <i class="fa-solid fa-microchip text-brand-accent mr-2"></i> Toolkit & Foco
+                    </h3>
+                    <div id="tech-stack-list" class="space-y-3">
+                        <!-- Dynamic Skills List -->
+                    </div>
+                </div>
+
+                <!-- Portfolio Breakdown (Only for Medium Term) -->
+                <div id="portfolio-section" class="hidden bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                    <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4 text-center">Distribución de Portafolios</h3>
+                    <div class="chart-container h-48">
+                        <canvas id="portfolioChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="mt-16 border-t border-gray-200 pt-8 text-center">
+            <p class="text-gray-400 text-sm">Proyecto de Vida Generado con IA • Basado en Análisis Estratégico Personal</p>
+        </footer>
+
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- DATA STORE ---
+        const appData = {
+            short: {
+                goal: "Culminar prácticas con desempeño sobresaliente, logrando vinculación laboral y automatizando procesos clave.",
+                challenges: [
+                    { icon: "fa-robot", title: "Automatización", desc: "Adaptación rápida a herramientas de IA y flujos automáticos." },
+                    { icon: "fa-chess-pawn", title: "Transición", desc: "Pasar de tareas operativas a visión estratégica." },
+                    { icon: "fa-book-open", title: "Normatividad", desc: "Profundizar en regulación bancaria específica." }
+                ],
+                skills: [
+                    { name: "Python & SQL", level: 90, type: "Tech" },
+                    { name: "Power Platform", level: 85, type: "Tech" },
+                    { name: "IA Agents", level: 80, type: "Tech" },
+                    { name: "Comunicación", level: 60, type: "Soft" },
+                    { name: "Análisis Financiero", level: 75, type: "Finance" }
+                ],
+                techStack: [
+                    { name: "Ecosistema Microsoft", sub: "PowerApps, Automate, Copilot", icon: "fa-windows" },
+                    { name: "Data Science", sub: "Python, SQL, Pandas", icon: "fa-code" },
+                    { name: "AI Agents", sub: "Creación de Asistentes con Código", icon: "fa-brain" }
+                ],
+                smart: {
+                    pro: "Identificar un procedimiento operativo clave, automatizarlo y generar propuesta de valor (Demo Funcional) a la Gerencia <strong>antes de finalizar el 5° mes de prácticas</strong>.",
+                    personal: "Dominar el Ecosistema Microsoft y construir <strong>1 Agente con código</strong> para análisis fundamental/técnico de acciones antes de finalizar el <strong>1er año</strong> de vinculación."
+                },
+                radarData: [90, 85, 75, 50, 60] // Tech, Auto, Finance, Leadership, Strategy
+            },
+            medium: {
+                goal: "Consolidarse como Analista Senior/Líder, gestionar proyectos estratégicos y establecer 3 portafolios de inversión.",
+                challenges: [
+                    { icon: "fa-users", title: "Liderazgo", desc: "Gestión de equipos y transición a rol de mentor." },
+                    { icon: "fa-chart-line", title: "Swing Trading", desc: "Disciplina técnica para el portafolio de alto riesgo." },
+                    { icon: "fa-piggy-bank", title: "Disciplina DCA", desc: "Constancia en el ahorro para el retiro." }
+                ],
+                skills: [
+                    { name: "Liderazgo", level: 80, type: "Soft" },
+                    { name: "Machine Learning", level: 85, type: "Tech" },
+                    { name: "Swing Trading", level: 75, type: "Finance" },
+                    { name: "Estrategia", level: 70, type: "Soft" }
+                ],
+                techStack: [
+                    { name: "Advanced ML", sub: "Modelos predictivos financieros", icon: "fa-network-wired" },
+                    { name: "Gestión de Proyectos", sub: "Planner, Project, Agile", icon: "fa-tasks" },
+                    { name: "Trading Platforms", sub: "Análisis Técnico Avanzado", icon: "fa-chart-candlestick" }
+                ],
+                smart: {
+                    pro: "Ascenso a Analista Senior/Líder y liderar <strong>2 iniciativas estratégicas</strong> de impacto regional en los próximos <strong>4 años</strong>.",
+                    personal: "Tener los <strong>3 portafolios (Retiro, Riesgo Medio, Alto)</strong> conformados, fondeados y documentados antes de finalizar el <strong>5° año</strong>."
+                },
+                radarData: [70, 75, 90, 85, 75] // Tech, Auto, Finance, Leadership, Strategy
+            },
+            long: {
+                goal: "Libertad Financiera ($10.000M) y Docencia en la Universidad de Antioquia, impactando a nuevas generaciones.",
+                challenges: [
+                    { icon: "fa-graduation-cap", title: "Academia", desc: "Obtención de Maestría/Doctorado." },
+                    { icon: "fa-infinity", title: "Persistencia", desc: "Mantener disciplina de inversión por 15+ años." },
+                    { icon: "fa-chalkboard-user", title: "Pedagogía", desc: "Comunicación efectiva para la enseñanza." }
+                ],
+                skills: [
+                    { name: "Alta Gerencia (CFO)", level: 95, type: "Strategy" },
+                    { name: "Docencia", level: 90, type: "Soft" },
+                    { name: "Investigación", level: 85, type: "Academic" },
+                    { name: "Gestión Patrimonial", level: 100, type: "Finance" }
+                ],
+                techStack: [
+                    { name: "Estrategia CFO", sub: "Visión Macro", icon: "fa-chess" },
+                    { name: "Docencia UdeA", sub: "Pedagogía Financiera", icon: "fa-university" },
+                    { name: "Investigación", sub: "Publicación de Papers", icon: "fa-newspaper" }
+                ],
+                smart: {
+                    pro: "Obtener <strong>Doctorado/Maestría</strong> y ser aceptado en planta docente de la <strong>UdeA</strong> antes de los <strong>55 años</strong>.",
+                    personal: "Acumular <strong>$10.000 Millones COP</strong> en activos para generar 10% anual de ingreso pasivo en los próximos <strong>30 años</strong>."
+                },
+                radarData: [40, 60, 100, 95, 100] // Tech, Auto, Finance, Leadership, Strategy
+            }
+        };
+
+        // --- CHARTS INSTANCES ---
+        let radarChart = null;
+        let financeChart = null;
+        let portfolioChart = null;
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            updateView('short');
+        });
+
+        // --- CORE FUNCTION TO UPDATE VIEW ---
+        function updateView(period) {
+            // 1. Update Buttons State
+            const periods = ['short', 'medium', 'long'];
+            periods.forEach(p => {
+                const btn = document.getElementById(`btn-${p}`);
+                if (p === period) {
+                    btn.classList.remove('bg-white', 'text-gray-700', 'ring-1');
+                    btn.classList.add('bg-brand-primary', 'text-white', 'ring-0');
+                } else {
+                    btn.classList.add('bg-white', 'text-gray-700', 'ring-1');
+                    btn.classList.remove('bg-brand-primary', 'text-white', 'ring-0');
+                }
+            });
+
+            const data = appData[period];
+
+            // 2. Update Text Content
+            document.getElementById('main-goal-text').innerHTML = data.goal;
+            document.getElementById('smart-pro').innerHTML = data.smart.pro;
+            document.getElementById('smart-personal').innerHTML = data.smart.personal;
+            
+            // 3. Update Challenges Grid
+            const challengesContainer = document.getElementById('challenges-grid');
+            challengesContainer.innerHTML = data.challenges.map(c => `
+                <div class="bg-gray-50 p-4 rounded-lg border border-gray-100 hover:bg-white hover:shadow-md transition-all">
+                    <div class="flex items-center mb-2">
+                        <i class="fa-solid ${c.icon} text-brand-accent mr-2"></i>
+                        <h4 class="font-bold text-sm text-gray-800">${c.title}</h4>
+                    </div>
+                    <p class="text-xs text-gray-500">${c.desc}</p>
+                </div>
+            `).join('');
+
+            // 4. Update Tech Stack List
+            const techContainer = document.getElementById('tech-stack-list');
+            techContainer.innerHTML = data.techStack.map(t => `
+                <div class="flex items-center bg-brand-dark p-3 rounded-lg border border-gray-700">
+                    <div class="w-8 h-8 flex items-center justify-center bg-gray-700 rounded-full mr-3 text-brand-accent">
+                        <i class="fa-solid ${t.icon}"></i>
+                    </div>
+                    <div>
+                        <div class="text-sm font-bold text-gray-100">${t.name}</div>
+                        <div class="text-xs text-gray-400">${t.sub}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            // 5. Update Radar Chart
+            updateRadarChart(data.radarData);
+            document.getElementById('skills-context').innerText = period === 'short' 
+                ? "Foco intenso en habilidades Técnicas y de Programación." 
+                : (period === 'medium' ? "Transición hacia Liderazgo y Trading Técnico." : "Dominio de Estrategia, Finanzas y Pedagogía.");
+
+            // 6. Handle Special Sections (Finance & Portfolio)
+            const financeSection = document.getElementById('financial-section');
+            const portfolioSection = document.getElementById('portfolio-section');
+
+            if (period === 'long') {
+                financeSection.classList.remove('hidden');
+                portfolioSection.classList.add('hidden');
+                initFinanceChart();
+            } else if (period === 'medium') {
+                financeSection.classList.add('hidden');
+                portfolioSection.classList.remove('hidden');
+                initPortfolioChart();
+            } else {
+                financeSection.classList.add('hidden');
+                portfolioSection.classList.add('hidden');
+            }
+        }
+
+        // --- CHART FUNCTIONS ---
+
+        function updateRadarChart(newData) {
+            const ctx = document.getElementById('skillsRadar').getContext('2d');
+            
+            if (radarChart) {
+                radarChart.destroy();
+            }
+
+            radarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Tecnología (Code/AI)', 'Automatización', 'Finanzas puras', 'Liderazgo', 'Estrategia'],
+                    datasets: [{
+                        label: 'Nivel de Habilidad',
+                        data: newData,
+                        fill: true,
+                        backgroundColor: 'rgba(30, 64, 175, 0.2)',
+                        borderColor: 'rgb(30, 64, 175)',
+                        pointBackgroundColor: 'rgb(30, 64, 175)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(30, 64, 175)'
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(0,0,0,0.1)' },
+                            grid: { color: 'rgba(0,0,0,0.1)' },
+                            suggestedMin: 0,
+                            suggestedMax: 100,
+                            ticks: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function initFinanceChart() {
+            // Destroy and recreate chart to ensure updates are reflected
+            if (financeChart) {
+                financeChart.destroy();
+            }
+            
+            const ctx = document.getElementById('financeChart').getContext('2d');
+            financeChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Año 0', 'Año 5', 'Año 10', 'Año 15', 'Año 20', 'Año 25', 'Año 30'],
+                    // Datos ajustados para reflejar el lento crecimiento inicial (los primeros 100M) 
+                    // y la aceleración exponencial tardía por el interés compuesto. (Millones COP)
+                    data: [0, 100, 400, 1000, 2500, 5500, 10000], 
+                    datasets: [{
+                        label: 'Capital Acumulado (Millones COP)',
+                        data: [0, 100, 400, 1000, 2500, 5500, 10000], // Illustrative exponential curve
+                        borderColor: 'rgb(5, 150, 105)',
+                        backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return '$ ' + context.parsed.y + ' Millones';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { borderDash: [2, 4] }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initPortfolioChart() {
+            // Always destroy previous instance to avoid glitches when switching tabs back and forth
+            const canvas = document.getElementById('portfolioChart');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            
+            if (portfolioChart) {
+                portfolioChart.destroy();
+            }
+
+            portfolioChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Retiro (ETF/Seguro)', 'Riesgo Medio (Valor)', 'Alto Riesgo (Swing)'],
+                    datasets: [{
+                        data: [50, 35, 15],
+                        backgroundColor: [
+                            'rgb(5, 150, 105)', // Green for safety
+                            'rgb(217, 119, 6)', // Amber for medium
+                            'rgb(220, 38, 38)'  // Red for high risk
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { usePointStyle: true, boxWidth: 8 }
+                        }
+                    }
+                }
+            });
+        }
+
+    </script>
+</body>
+</html>
